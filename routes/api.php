@@ -7,22 +7,25 @@ use App\Http\Controllers\CommentController;
 use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\AdminController;
 
-// Authentication
+// Public routes
 Route::post('/auth/register', [AuthController::class, 'register']);
 Route::post('/auth/login', [AuthController::class, 'login']);
 
-// Protected routes (require login)
+// Protected routes
 Route::middleware('auth:sanctum')->group(function () {
-    // Tasks (CRUD)
+    Route::post('/auth/logout', [AuthController::class, 'logout']);
+    Route::get('/user', function () {
+        return auth()->user();
+    });
+
+    // Tasks - accessible to both users and admins with different permissions
     Route::apiResource('tasks', TaskController::class);
-
-    // Comments
+    
+    // Comments and attachments
     Route::post('/tasks/{id}/comments', [CommentController::class, 'store']);
-
-    // Attachments
     Route::post('/tasks/{id}/attachments', [AttachmentController::class, 'store']);
 
-    // Admin only
+    // Admin-only routes
     Route::middleware('admin')->group(function () {
         Route::put('/tasks/{id}/assign', [AdminController::class, 'assign']);
         Route::get('/users', [AdminController::class, 'getUsers']);
